@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}All Employees{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;">
+  <form method="GET" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <div class="search-wrap">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="form-control" name="search" value="{{ search }}" placeholder="Search name or role…" style="width:220px;">
+    </div>
+    <select class="form-control" name="status" style="width:130px;" onchange="this.form.submit()">
+      <option value="active" {% if status_filter=='active' %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if status_filter=='inactive' %}selected{% endif %}>Inactive</option>
+    </select>
+    <button type="submit" class="btn btn-ghost btn-sm">Search</button>
+    {% if search %}<a href="/workers" class="btn btn-ghost btn-sm">Clear</a>{% endif %}
+  </form>
+  <a href="/hire" class="btn btn-primary">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+    Hire Employee
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">
+      Employees
+      <span class="badge badge-gray" style="margin-left:8px;">{{ workers|length }}</span>
+    </span>
+    <a href="/assign" class="btn btn-ghost btn-sm">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:13px;height:13px;"><polyline points="17,1 21,5 17,9"/><path d="M3,11V9a4,4,0,0,1,4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21,13v2a4,4,0,0,1-4,4H3"/></svg>
+      Assign to Client
+    </a>
+  </div>
+
+  {% if workers %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Role</th>
+          <th>Phone</th>
+          <th>Salary</th>
+          <th>Client</th>
+          <th>DOJ</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in workers %}
+        <tr>
+          <td>
+            <a href="/workers/{{ w[0] }}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;">
+              <div class="worker-avatar blue">{{ w[1][0].upper() }}</div>
+              <div>
+                <div style="font-weight:600;font-size:13.5px;">{{ w[1] }}</div>
+                <div style="font-size:11px;color:var(--text-muted);">{{ w[6] or '' }}</div>
+              </div>
+            </a>
+          </td>
+          <td><span class="badge badge-blue">{{ w[2] }}</span></td>
+          <td style="color:var(--text-muted);font-size:13px;">{{ w[5] or '—' }}</td>
+          <td style="font-weight:600;">₹{{ "{:,.0f}".format(w[3]) }}</td>
+          <td>
+            {% if w[17] %}<span class="badge badge-green">{{ w[17] }}</span>
+            {% else %}<span class="badge badge-gray">Unassigned</span>{% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--text-muted);">{{ w[8] or '—' }}</td>
+          <td>
+            <div style="display:flex;gap:5px;">
+              <a href="/workers/{{ w[0] }}" class="btn btn-ghost btn-sm">View</a>
+              <a href="/workers/{{ w[0] }}/edit" class="btn btn-ghost btn-sm">Edit</a>
+              <a href="/workers/delete/{{ w[0] }}"
+                 onclick="return confirm('Archive {{ w[1] }}?')"
+                 class="btn btn-danger btn-sm btn-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <p>No employees found{% if search %} for "{{ search }}"{% endif %}. <a href="/hire" style="color:var(--accent);">Hire your first employee →</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}{{ worker[1] }}{% endblock %}
+{% block page_title %}Employee Profile{% endblock %}
+
+{% block content %}
+<div style="max-width:900px;">
+
+  <!-- PROFILE HEADER -->
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-body" style="padding:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+      <div style="width:74px;height:74px;background:linear-gradient(135deg,var(--accent),#7c3aed);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;color:white;flex-shrink:0;box-shadow:0 8px 20px rgba(79,110,247,0.35);">
+        {{ worker[1][0].upper() }}
+      </div>
+      <div style="flex:1;min-width:180px;">
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;color:var(--text);">{{ worker[1] }}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center;">
+          <span class="badge badge-blue">{{ worker[2] }}</span>
+          {% if worker[17] %}<span class="badge badge-green">{{ worker[17] }}</span>
+          {% else %}<span class="badge badge-gray">Unassigned</span>{% endif %}
+          {% if worker[5] %}<span style="font-size:12px;color:var(--text-muted);">📞 {{ worker[5] }}</span>{% endif %}
+          {% if worker[6] %}<span style="font-size:12px;color:var(--text-muted);">✉ {{ worker[6] }}</span>{% endif %}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;color:var(--accent);">₹{{ "{:,.0f}".format(worker[3]) }}</div>
+        <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Monthly Salary</div>
+      </div>
+    </div>
+
+    <!-- Attendance stat bar -->
+    {% if total_att > 0 %}
+    <div style="padding:0 24px 20px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:6px;">
+        <span>Attendance rate</span>
+        <span style="font-weight:700;color:{% if att_pct >= 80 %}#059669{% elif att_pct >= 60 %}var(--warning){% else %}var(--danger){% endif %};">{{ att_pct }}% ({{ total_present }}/{{ total_att }} days)</span>
+      </div>
+      <div class="progress">
+        <div class="progress-bar" style="width:{{ att_pct }}%;background:{% if att_pct >= 80 %}var(--accent2){% elif att_pct >= 60 %}var(--warning){% else %}var(--danger){% endif %};"></div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+
+    <!-- PERSONAL DETAILS -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Personal Details</span></div>
+      <div class="card-body" style="padding:18px;">
+        <div class="info-row"><span class="info-row-label">Phone</span><span class="info-row-value">{{ worker[5] or '—' }}</span></div>
+        <div class="info-row"><span class="info-row-label">Email</span><span class="info-row-value" style="word-break:break-all;">{{ worker[6] or '—' }}</span></div>
+        <div class="info-row"><span class="info-row-label">Date of Joining</span><span class="info-row-value">{{ worker[8] or '—' }}</span></div>
+        <div class="info-row"><span class="info-row-label">Emergency Contact</span><span class="info-row-value">{{ worker[14] or '—' }}</span></div>
+        <div style="padding-top:10px;">
+          <div class="info-row-label" style="margin-bottom:4px;">Address</div>
+          <div style="font-size:13px;font-weight:500;color:var(--text);">{{ worker[7] or '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ID PROOFS -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">ID & Documents</span></div>
+      <div class="card-body" style="padding:18px;">
+        <div style="background:#f8fafc;border-radius:10px;padding:14px;margin-bottom:12px;">
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;">Aadhaar Card</div>
+          <div style="font-size:15px;font-weight:700;letter-spacing:1.5px;color:var(--text);">
+            {% if worker[9] %}{{ worker[9] }}{% else %}<span style="font-size:13px;font-weight:400;color:var(--text-muted);">Not provided</span>{% endif %}
+          </div>
+        </div>
+        <div style="background:#f8fafc;border-radius:10px;padding:14px;">
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;">Driving Licence</div>
+          <div style="font-size:14px;font-weight:700;letter-spacing:0.5px;color:var(--text);">
+            {% if worker[10] %}{{ worker[10] }}{% else %}<span style="font-size:13px;font-weight:400;color:var(--text-muted);">Not provided</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANK DETAILS -->
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-header"><span class="card-title">Bank Account Details</span></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+        {% for label, val in [('Bank Name', worker[13]), ('Account Number', worker[11][:4]+'••••'+worker[11][-4:] if worker[11] else None), ('IFSC Code', worker[12])] %}
+        <div style="background:#f8fafc;border-radius:10px;padding:14px;">
+          <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">{{ label }}</div>
+          <div style="font-size:14px;font-weight:700;letter-spacing:{% if label != 'Bank Name' %}0.8px{% else %}0{% endif %};">{{ val or '—' }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE -->
+  {% if attendance_recent %}
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-header">
+      <span class="card-title">Recent Attendance</span>
+      <a href="/attendance" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for date, status, note in attendance_recent %}
+          <tr>
+            <td style="font-size:13px;font-weight:500;">{{ date }}</td>
+            <td>
+              {% if status == 'Present' %}<span class="badge badge-green">✓ Present</span>
+              {% else %}<span class="badge badge-red">✗ Absent</span>{% endif %}
+            </td>
+            <td style="font-size:12px;color:var(--text-muted);">{{ note or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- SALARY HISTORY -->
+  {% if salary_history %}
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-header">
+      <span class="card-title">Salary History</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Month</th><th>Year</th><th>Base</th><th>Bonus</th><th>Deduction</th><th>Net</th><th>Method</th><th>Status</th><th>Paid On</th></tr></thead>
+        <tbody>
+          {% for r in salary_history %}
+          <tr>
+            <td style="font-weight:600;">{{ r[2] }}</td>
+            <td>{{ r[3] }}</td>
+            <td>₹{{ "{:,.0f}".format(r[4]) }}</td>
+            <td style="color:#059669;">{% if r[5] > 0 %}+₹{{ "{:,.0f}".format(r[5]) }}{% else %}—{% endif %}</td>
+            <td style="color:var(--danger);">{% if r[6] > 0 %}-₹{{ "{:,.0f}".format(r[6]) }}{% else %}—{% endif %}</td>
+            <td style="font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;">₹{{ "{:,.0f}".format(r[7]) }}</td>
+            <td style="font-size:12px;">{{ r[11] or '—' }}</td>
+            <td>{% if r[8] %}<span class="badge badge-green">Paid</span>{% else %}<span class="badge badge-gray">Pending</span>{% endif %}</td>
+            <td style="font-size:12px;color:var(--text-muted);">{{ r[9] or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="/workers" class="btn btn-ghost">← All Employees</a>
+    <a href="/workers/{{ worker[0] }}/edit" class="btn btn-primary">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Edit Employee
+    </a>
+    <a href="/workers/delete/{{ worker[0] }}"
+       onclick="return confirm('Archive {{ worker[1] }}?')"
+       class="btn btn-danger btn-sm" style="margin-left:auto;">
+      Archive Employee
+    </a>
+  </div>
+
+</div>
+{% endblock %}

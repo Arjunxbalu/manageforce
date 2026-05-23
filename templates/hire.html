@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}{% if edit_mode %}Edit Employee{% else %}Hire Employee{% endif %}{% endblock %}
+{% block page_title %}{% if edit_mode %}Edit Employee{% else %}Hire New Employee{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width:860px;">
+  <form method="POST" action="{% if edit_mode %}/workers/{{ worker[0] }}/edit{% else %}/hire{% endif %}">
+
+    <!-- PERSONAL INFO -->
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-header">
+        <span class="card-title">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="section-num" style="background:var(--accent);">1</span>
+            Personal Information
+          </span>
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input class="form-control" name="name" placeholder="e.g. Ramesh Kumar" required value="{{ worker[1] if edit_mode else '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role / Designation *</label>
+            <input class="form-control" name="role" placeholder="e.g. Security Guard" required value="{{ worker[2] if edit_mode else '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input class="form-control" name="phone" placeholder="9876543210" maxlength="10" value="{{ worker[5] if edit_mode else '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" name="email" placeholder="name@example.com" value="{{ worker[6] if edit_mode else '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date of Joining</label>
+            <input type="date" class="form-control" name="doj" value="{{ worker[8] if edit_mode else today }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Emergency Contact</label>
+            <input class="form-control" name="emergency_contact" placeholder="Name & phone" value="{{ worker[14] if edit_mode else '' }}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <textarea class="form-control" name="address" placeholder="Full residential address" rows="2" style="resize:vertical;">{{ worker[7] if edit_mode else '' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPLOYMENT -->
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-header">
+        <span class="card-title">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="section-num" style="background:var(--accent2);">2</span>
+            Employment Details
+          </span>
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Monthly Salary (₹) </label>
+            <input class="form-control" name="salary" type="number" placeholder="e.g. 15000" required min="0" value="{{ worker[3] if edit_mode else '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign to Client</label>
+            <select class="form-control" name="client_id">
+              <option value="">— Unassigned —</option>
+              {% for c in clients %}
+              <option value="{{ c[0] }}" {% if edit_mode and worker[4] == c[0] %}selected{% endif %}>{{ c[1] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ID PROOF -->
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-header">
+        <span class="card-title">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="section-num" style="background:var(--warning);">3</span>
+            ID Proof & Documents
+          </span>
+        </span>
+        <span style="font-size:12px;color:var(--text-muted);">Store securely</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Aadhaar Card Number</label>
+            <input class="form-control" name="aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14"
+                   oninput="formatAadhaar(this)" value="{{ worker[9] if edit_mode else '' }}">
+            <span class="form-hint">12-digit unique ID</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Driving Licence</label>
+            <input class="form-control" name="driving_licence" placeholder="KA-0120190001234"
+                   style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"
+                   value="{{ worker[10] if edit_mode else '' }}">
+            <span class="form-hint">State-issued DL number</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANK -->
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-header">
+        <span class="card-title">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="section-num" style="background:var(--danger);">4</span>
+            Bank Account Details
+          </span>
+        </span>
+        <span style="font-size:12px;color:var(--text-muted);">For salary transfer</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Bank Name</label>
+            <input class="form-control" name="bank_name" placeholder="State Bank of India" value="{{ worker[13] if edit_mode else '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Account Number</label>
+            <input class="form-control" name="account_number" placeholder="12345678901234" value="{{ worker[11] if edit_mode else '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">IFSC Code</label>
+            <input class="form-control" name="ifsc_code" placeholder="SBIN0001234" maxlength="11"
+                   style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"
+                   value="{{ worker[12] if edit_mode else '' }}">
+            <span class="form-hint">11-character bank branch code</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;">
+      <button type="submit" class="btn btn-primary" style="padding:12px 28px;font-size:14px;">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;"><polyline points="20,6 9,17 4,12"/></svg>
+        {% if edit_mode %}Save Changes{% else %}Hire Employee{% endif %}
+      </button>
+      <a href="{% if edit_mode %}/workers/{{ worker[0] }}{% else %}/workers{% endif %}" class="btn btn-ghost">Cancel</a>
+    </div>
+
+  </form>
+</div>
+
+<script>
+function formatAadhaar(input) {
+  let v = input.value.replace(/\D/g,'').substring(0,12);
+  let parts = [];
+  for(let i=0;i<v.length;i+=4) parts.push(v.substring(i,i+4));
+  input.value = parts.join(' ');
+}
+</script>
+{% endblock %}

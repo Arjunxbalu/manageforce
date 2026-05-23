@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+
+{% block content %}
+
+<div style="display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start;">
+
+  <!-- MARK FORM -->
+  <div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header"><span class="card-title">Mark Attendance</span></div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Worker</label>
+            <select class="form-control" name="worker_id" required>
+              <option value="">Select Worker</option>
+              {% for w in workers %}
+              <option value="{{ w[0] }}">{{ w[1] }} — {{ w[2] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-control" name="date" value="{{ today }}">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Status</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border:2px solid var(--border);border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:all .18s;" id="lbl-present">
+                <input type="radio" name="status" value="Present" checked onchange="highlightStatus()" style="accent-color:var(--accent2);"> ✅ Present
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;padding:10px;border:2px solid var(--border);border-radius:9px;cursor:pointer;font-size:13px;font-weight:600;transition:all .18s;" id="lbl-absent">
+                <input type="radio" name="status" value="Absent" onchange="highlightStatus()" style="accent-color:var(--danger);"> ❌ Absent
+              </label>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label class="form-label">Note (optional)</label>
+            <input class="form-control" name="note" placeholder="e.g. Half day, sick leave…">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            Mark Attendance
+          </button>
+        </form>
+      </div>
+
+      <div style="padding:14px 20px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:#f0fdf8;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#059669;">{{ present_count }}</div>
+          <div style="font-size:10px;color:#059669;font-weight:700;letter-spacing:0.5px;">PRESENT</div>
+        </div>
+        <div style="background:#fef2f2;border-radius:10px;padding:12px;text-align:center;">
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#dc2626;">{{ absent_count }}</div>
+          <div style="font-size:10px;color:#dc2626;font-weight:700;letter-spacing:0.5px;">ABSENT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNMARKED WORKERS -->
+    {% if unmarked %}
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" style="color:var(--warning);">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:14px;height:14px;display:inline;margin-right:4px;"><path d="M10.29,3.86L1.82,18a2,2,0,0,0,1.71,3H20.47a2,2,0,0,0,1.71-3L13.71,3.86A2,2,0,0,0,10.29,3.86Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Not Marked ({{ unmarked|length }})
+        </span>
+      </div>
+      <div style="padding:12px 16px;">
+        {% for wid, wname in unmarked %}
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <div class="worker-avatar blue" style="width:28px;height:28px;font-size:11px;">{{ wname[0].upper() }}</div>
+          <span style="font-size:13px;font-weight:500;flex:1;">{{ wname }}</span>
+          <div style="display:flex;gap:4px;">
+            <form method="POST" style="display:inline;">
+              <input type="hidden" name="worker_id" value="{{ wid }}">
+              <input type="hidden" name="date" value="{{ filter_date }}">
+              <input type="hidden" name="status" value="Present">
+              <button type="submit" class="btn btn-xs" style="background:#f0fdf8;color:#059669;border:1px solid #a7f3d0;font-size:10px;">✓ P</button>
+            </form>
+            <form method="POST" style="display:inline;">
+              <input type="hidden" name="worker_id" value="{{ wid }}">
+              <input type="hidden" name="date" value="{{ filter_date }}">
+              <input type="hidden" name="status" value="Absent">
+              <button type="submit" class="btn btn-xs" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:10px;">✗ A</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RECORDS TABLE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Records for {{ filter_date }}</span>
+      <form method="GET" style="display:flex;gap:8px;align-items:center;">
+        <input type="date" class="form-control" name="date" value="{{ filter_date }}" style="width:170px;">
+        <button type="submit" class="btn btn-ghost btn-sm">Filter</button>
+        <a href="/attendance?date={{ today }}" class="btn btn-ghost btn-sm">Today</a>
+      </form>
+    </div>
+
+    {% if records %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Worker</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Note</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="worker-avatar blue" style="width:30px;height:30px;font-size:11px;">{{ r[1][0].upper() }}</div>
+                <span style="font-weight:500;">{{ r[1] }}</span>
+              </div>
+            </td>
+            <td style="color:var(--text-muted);font-size:13px;">{{ r[3] }}</td>
+            <td>
+              {% if r[2] == 'Present' %}<span class="badge badge-green">✓ Present</span>
+              {% else %}<span class="badge badge-red">✗ Absent</span>{% endif %}
+            </td>
+            <td style="font-size:12px;color:var(--text-muted);">{{ r[4] or '—' }}</td>
+            <td>
+              <a href="/attendance/delete/{{ r[0] }}" onclick="return confirm('Remove this record?')"
+                 class="btn btn-ghost btn-sm btn-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <p>No attendance records for {{ filter_date }}.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+function highlightStatus() {
+  const p = document.querySelector('input[value=Present]').checked;
+  document.getElementById('lbl-present').style.borderColor = p ? 'var(--accent2)' : 'var(--border)';
+  document.getElementById('lbl-present').style.background = p ? 'var(--accent2-light)' : '';
+  document.getElementById('lbl-absent').style.borderColor = !p ? 'var(--danger)' : 'var(--border)';
+  document.getElementById('lbl-absent').style.background = !p ? 'var(--danger-light)' : '';
+}
+highlightStatus();
+</script>
+{% endblock %}

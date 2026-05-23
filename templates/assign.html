@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Assign to Client{% endblock %}
+{% block page_title %}Assign Employees to Clients{% endblock %}
+
+{% block content %}
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+  <div class="stat-card blue">
+    <div class="stat-card-inner">
+      <div class="stat-body">
+        <div class="stat-label">Total Employees</div>
+        <div class="stat-value">{{ workers|length }}</div>
+      </div>
+      <div class="stat-icon blue">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-card-inner">
+      <div class="stat-body">
+        <div class="stat-label">Assigned</div>
+        <div class="stat-value">{{ assigned }}</div>
+      </div>
+      <div class="stat-icon green">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-card-inner">
+      <div class="stat-body">
+        <div class="stat-label">Unassigned</div>
+        <div class="stat-value">{{ unassigned }}</div>
+      </div>
+      <div class="stat-icon orange">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not clients %}
+<div class="alert alert-info" style="margin-bottom:16px;">
+  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:15px;height:15px;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  No clients found. <a href="/add-client" style="color:var(--accent);font-weight:600;margin-left:4px;">Add a client first →</a>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Employee — Client Assignments</span>
+    <a href="/hire" class="btn btn-primary btn-sm">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:13px;height:13px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Hire New
+    </a>
+  </div>
+
+  {% if workers %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Role</th>
+          <th>Current Client</th>
+          <th>Reassign To</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in workers %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="worker-avatar blue">{{ w[1][0].upper() }}</div>
+              <div>
+                <div style="font-weight:600;font-size:13.5px;">{{ w[1] }}</div>
+                <div style="font-size:11px;color:var(--text-muted);">{{ w[5] or 'No phone' }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-blue">{{ w[2] }}</span></td>
+          <td>
+            {% if w[17] %}<span class="badge badge-green">{{ w[17] }}</span>
+            {% else %}<span class="badge badge-gray">Unassigned</span>{% endif %}
+          </td>
+          <td colspan="2">
+            <form method="POST" style="display:flex;gap:8px;align-items:center;">
+              <input type="hidden" name="worker_id" value="{{ w[0] }}">
+              <select class="form-control" name="client_id" style="width:190px;font-size:13px;padding:7px 10px;">
+                <option value="">— Unassign —</option>
+                {% for c in clients %}
+                <option value="{{ c[0] }}" {% if w[4] == c[0] %}selected{% endif %}>{{ c[1] }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:12px;height:12px;"><polyline points="20,6 9,17 4,12"/></svg>
+                Save
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <p>No employees yet. <a href="/hire" style="color:var(--accent);">Hire your first employee</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
